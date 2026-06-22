@@ -2,16 +2,12 @@
 #  FX Terminal — Auto-Build & Release
 # -------------------------------------------------------------
 #  Baut bei jedem Versions-Tag (z.B. v1.0.0) automatisch:
-#    - Windows  .exe  (auf windows-latest)
-#    - macOS    .dmg  (universal, auf macos-latest)
+#    - Windows  .exe  (auf windows-latest)  — laeuft zuerst
+#    - macOS    .dmg  (universal, auf macos-latest) — laeuft danach
 #  und laedt beide als Assets in ein GitHub Release.
 #
-#  Ausloesen:
-#    git tag v1.0.0
-#    git push origin v1.0.0
-#
-#  Voraussetzung: nichts weiter — GITHUB_TOKEN wird von Actions
-#  automatisch bereitgestellt.
+#  max-parallel: 1 verhindert, dass zwei Jobs gleichzeitig
+#  das Release erstellen (Race Condition).
 # =============================================================
 name: Release Desktop App
 
@@ -25,21 +21,10 @@ permissions:
   contents: write
 
 jobs:
-  create-release:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Release erstellen
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          name: ${{ github.ref_name }}
-          draft: false
-          prerelease: false
-
   build:
-    needs: create-release
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         include:
           - os: windows-latest
