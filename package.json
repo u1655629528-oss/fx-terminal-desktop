@@ -1,0 +1,67 @@
+{
+  "name": "fx-terminal-desktop",
+  "productName": "FX Terminal",
+  "version": "1.0.0",
+  "description": "FX Terminal — Trading Intelligence Dashboard als native Desktop-App (Windows & macOS).",
+  "author": {
+    "name": "Lutz Kempa"
+  },
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "pack": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.lutzkempa.fxterminal",
+    "productName": "FX Terminal",
+    "copyright": "Copyright (c) 2026 Lutz Kempa",
+    "files": [
+      "src/**/*",
+      "build/icon.*"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "release"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "u1655629528-oss",
+        "repo": "fx-terminal-desktop"
+      }
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "FX-Terminal-Setup.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "FX Terminal"
+    },
+    "mac": {
+      "target": [
+        { "target": "dmg", "arch": ["universal"] }
+      ],
+      "icon": "build/icon.icns",
+      "category": "public.app-category.finance",
+      "artifactName": "FX-Terminal.dmg"
+    },
+    "dmg": {
+      "title": "FX Terminal"
+    }
+  }
+}

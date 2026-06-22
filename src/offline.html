@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FX Terminal — Offline</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0d1117;
+      color: #e6edf3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+    }
+    .card { max-width: 440px; }
+    .icon {
+      width: 64px; height: 64px; margin: 0 auto 1.5rem;
+      border-radius: 16px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 30px;
+    }
+    h1 { font-size: 1.4rem; margin: 0 0 .6rem; }
+    p { color: #8b949e; line-height: 1.55; margin: 0 0 1.6rem; }
+    button {
+      background: #238636; color: #fff; border: none;
+      padding: .7rem 1.6rem; font-size: 1rem; border-radius: 8px;
+      cursor: pointer; font-weight: 600;
+    }
+    button:hover { background: #2ea043; }
+    .hint { margin-top: 1.4rem; font-size: .8rem; color: #6e7681; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">📡</div>
+    <h1>Keine Verbindung</h1>
+    <p>
+      Das FX Terminal konnte das Live-Dashboard nicht erreichen.
+      Pruefe deine Internetverbindung und versuche es erneut.
+    </p>
+    <button id="retry">Erneut verbinden</button>
+    <div class="hint">Die App laedt automatisch neu, sobald die Verbindung steht.</div>
+  </div>
+  <script>
+    function retry() {
+      if (window.fxApi && window.fxApi.reloadLive) {
+        window.fxApi.reloadLive();
+      } else {
+        location.reload();
+      }
+    }
+    document.getElementById("retry").addEventListener("click", retry);
+    // automatischer Reconnect-Versuch alle 8 Sekunden
+    setInterval(() => { if (navigator.onLine) retry(); }, 8000);
+    window.addEventListener("online", retry);
+  </script>
+</body>
+</html>

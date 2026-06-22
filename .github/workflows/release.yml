@@ -1,0 +1,55 @@
+# =============================================================
+#  FX Terminal — Auto-Build & Release
+# -------------------------------------------------------------
+#  Baut bei jedem Versions-Tag (z.B. v1.0.0) automatisch:
+#    - Windows  .exe  (auf windows-latest)
+#    - macOS    .dmg  (universal, auf macos-latest)
+#  und laedt beide als Assets in ein GitHub Release.
+#
+#  Ausloesen:
+#    git tag v1.0.0
+#    git push origin v1.0.0
+#
+#  Voraussetzung: nichts weiter — GITHUB_TOKEN wird von Actions
+#  automatisch bereitgestellt.
+# =============================================================
+name: Release Desktop App
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch: {} # manuell startbar ueber den Actions-Tab
+
+permissions:
+  contents: write # noetig, damit das Release erstellt/befuellt werden darf
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: --win
+          - os: macos-latest
+            platform: --mac
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Abhaengigkeiten installieren
+        run: npm ci
+
+      - name: Bauen & als Release veroeffentlichen
+        run: npx electron-builder ${{ matrix.platform }} --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
