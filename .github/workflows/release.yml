@@ -19,13 +19,25 @@ on:
   push:
     tags:
       - "v*"
-  workflow_dispatch: {} # manuell startbar ueber den Actions-Tab
+  workflow_dispatch: {}
 
 permissions:
-  contents: write # noetig, damit das Release erstellt/befuellt werden darf
+  contents: write
 
 jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Release erstellen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+
   build:
+    needs: create-release
     strategy:
       fail-fast: false
       matrix:
@@ -43,7 +55,7 @@ jobs:
       - name: Node einrichten
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Abhaengigkeiten installieren
