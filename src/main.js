@@ -7,9 +7,11 @@
 //  - Offline-Fallback-Seite mit Retry
 //  - Fenstergroesse/-position wird gemerkt
 //  - Menue mit Reload / Zoom / Vollbild / URL aendern
+//  - Auto-Update ueber GitHub Releases (electron-updater)
 // =============================================================
 
 const { app, BrowserWindow, shell, Menu, dialog, session, ipcMain } = require("electron");
+const { autoUpdater } = require("electron-updater");
 const path = require("path");
 const fs = require("fs");
 const config = require("./config");
@@ -150,7 +152,6 @@ function reloadLive() {
 // --- URL aendern (Dialog) --------------------------------------
 async function changeUrl() {
   if (!mainWindow) return;
-  // Schlichter Prompt via Renderer (kein natives Input-Dialog in Electron)
   const result = await mainWindow.webContents.executeJavaScript(
     `window.prompt("URL des Dashboards eingeben:", ${JSON.stringify(currentUrl)})`,
     true
@@ -228,6 +229,11 @@ function buildMenu() {
           label: "Dashboard-URL aendern…",
           click: changeUrl
         },
+        { type: "separator" },
+        {
+          label: "Nach Updates suchen…",
+          click: checkForUpdatesManual
+        },
         {
           label: "Entwicklertools",
           accelerator: isMac ? "Alt+Cmd+I" : "Ctrl+Shift+I",
@@ -248,6 +254,61 @@ function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
+// --- Auto-Update (electron-updater, Quelle: GitHub Releases) ----
+//  Prueft beim Start, ob ein neueres Release vorliegt, laedt es im
+//  Hintergrund und installiert es nach Bestaetigung. Laeuft NUR in
+//  der installierten App, nicht im Entwicklungsmodus.
+let updateCheckInProgress = false;
+
+function initAutoUpdate() {
+  if (!app.isPackaged) return;
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  autoUpdater.on("update-downloaded", (info) => {
+    const version = info && info.version ? " " + info.version : "";
+    const res = dialog.showMessageBoxSync(mainWindow, {
+      type: "info",
+      buttons: ["Jetzt neu starten", "Spaeter"],
+      defaultId: 0,
+      cancelId: 1,
+      title: "Update verfuegbar",
+      message: "FX Terminal" + version + " wurde geladen.",
+      detail: "Neu starten, um die neue Version zu installieren. Andernfalls wird sie beim naechsten Beenden installiert."
+    });
+    if (res === 0) autoUpdater.quitAndInstall();
+  });
+
+  autoUpdater.on("error", (err) => {
+    console.error("[AutoUpdate] Fehler:", err == null ? "unbekannt" : (err.message || String(err)));
+  });
+
+  // Erstpruefung kurz nach Start, danach alle 6 Stunden
+  autoUpdater.checkForUpdates().catch(() => {});
+  setInterval(() => autoUpdater.checkForUpdates().catch(() => {}), 6 * 60 * 60 * 1000);
+}
+
+// Manuelle Pruefung (Menue: Ansicht -> Nach Updates suchen)
+function checkForUpdatesManual() {
+  if (!app.isPackaged) {
+    dialog.showMessageBox(mainWindow, {
+      type: "info",
+      message: "Updates funktionieren nur in der installierten App, nicht im Entwicklungsmodus."
+    });
+    return;
+  }
+  if (updateCheckInProgress) return;
+  updateCheckInProgress = true;
+  const done = () => { updateCheckInProgress = false; };
+  autoUpdater.once("update-not-available", () => {
+    done();
+    dialog.showMessageBox(mainWindow, { type: "info", message: "Du hast bereits die neueste Version." });
+  });
+  autoUpdater.once("update-available", done);
+  autoUpdater.once("error", done);
+  autoUpdater.checkForUpdates().catch(done);
+}
+
 // --- App-Lifecycle ---------------------------------------------
 app.on("second-instance", () => {
   if (mainWindow) {
@@ -266,6 +327,7 @@ app.whenReady().then(() => {
 
   buildMenu();
   createWindow();
+  initAutoUpdate();
 
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

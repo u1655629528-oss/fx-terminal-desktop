@@ -1,7 +1,7 @@
 {
   "name": "fx-terminal-desktop",
   "productName": "FX Terminal",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "FX Terminal — Trading Intelligence Dashboard als native Desktop-App (Windows & macOS).",
   "author": {
     "name": "Lutz Kempa"
@@ -13,6 +13,9 @@
     "dist:win": "electron-builder --win",
     "dist:mac": "electron-builder --mac",
     "pack": "electron-builder --dir"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
   },
   "devDependencies": {
     "electron": "^31.7.7",
@@ -39,7 +42,12 @@
     ],
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "icon": "build/icon.ico",
       "artifactName": "FX-Terminal-Setup.exe"
@@ -54,11 +62,22 @@
     },
     "mac": {
       "target": [
-        { "target": "dmg", "arch": ["universal"] }
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
       ],
       "icon": "build/icon.icns",
       "category": "public.app-category.finance",
-      "artifactName": "FX-Terminal.dmg"
+      "artifactName": "FX-Terminal.${ext}"
     },
     "dmg": {
       "title": "FX Terminal"

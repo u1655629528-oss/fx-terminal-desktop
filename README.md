@@ -181,3 +181,42 @@ Drei Stellen anpassen:
 - `package.json` → `build.publish` (owner/repo)
 - `public/index.html` (Dashboard) → die zwei Download-Links + der "Alle Downloads"-Link
 - diese README
+
+---
+
+## Auto-Update
+
+Die App aktualisiert sich selbst ueber GitHub Releases (`electron-updater`):
+
+- Beim Start (und danach alle 6 Stunden) prueft die installierte App, ob ein
+  Release mit **hoeherer Versionsnummer** existiert.
+- Falls ja, wird es im Hintergrund geladen. Danach erscheint ein Hinweis
+  „Jetzt neu starten" — beim Neustart ist die neue Version aktiv. Wer „Spaeter"
+  waehlt, bekommt das Update beim naechsten Beenden installiert.
+- Manuelle Pruefung jederzeit im Menue: **Ansicht → Nach Updates suchen…**
+
+**Wichtig:** Auto-Update reagiert auf **neue Releases (Versionsnummern)**, nicht
+auf jeden git-Push. Eine neue Version verteilst du so:
+
+1. `version` in `package.json` erhoehen (z. B. `1.0.0` → `1.0.1`).
+2. Commit + Tag pushen:
+
+   ```powershell
+   git commit -am "v1.0.1"
+   git tag v1.0.1
+   git push origin main --tags
+   ```
+
+3. GitHub Actions baut, das Release entsteht, und alle installierten Apps
+   ziehen das Update automatisch.
+
+### Zwei Einschraenkungen
+
+- **Erstmaliger Sprung:** Die bereits installierte `v1.0.0` enthielt den Updater
+  noch nicht. Diese eine Version muss einmalig manuell durch die naechste ersetzt
+  werden (neu herunterladen). Ab dann laeuft Auto-Update automatisch.
+- **macOS braucht Code-Signierung:** Unsignierte Mac-Apps koennen sich technisch
+  **nicht** selbst aktualisieren (Apple-Sicherheitsmechanismus). Auf Windows
+  funktioniert Auto-Update auch ohne Signierung. Fuer echtes Mac-Auto-Update
+  ist ein Apple-Developer-Account ($99/Jahr) + Signierung/Notarisierung noetig;
+  bis dahin laden Mac-Nutzer neue Versionen manuell ueber den Button.
